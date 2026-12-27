@@ -207,7 +207,10 @@ export default function LibraryClient({ books }: LibraryClientProps) {
         />
 
         {/* বাম পাশে নেভি ব্লু, ডান পাশে বুকশেলফের উষ্ণ সোনালি-বাদামি টোন */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#071a3e]/85 via-[#0e1f3d]/55 to-[#241608]/25" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70" />
+
+
+
 
         {/* মাঝখানের লেখা স্পষ্ট রাখার জন্য হালকা ডার্ক ভিনিয়েট */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(6,16,35,0.58)_0%,rgba(6,16,35,0.15)_70%,rgba(6,16,35,0.45)_100%)]" />
