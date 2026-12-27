@@ -33,7 +33,7 @@ export default function PdfViewerModal({ book, onClose }: PdfViewerModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#061433]/80 p-2 backdrop-blur-sm sm:p-4"
       onClick={onClose}
     >
       <div
@@ -44,13 +44,13 @@ export default function PdfViewerModal({ book, onClose }: PdfViewerModalProps) {
             : "h-[92vh] w-full max-w-5xl rounded-2xl"
         }`}
       >
-        {/* উপরের টুলবার */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-900 px-4 py-3 text-white">
+        {/* উপরের নেভি ব্লু টুলবার */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-400/30 bg-[#0b2559] px-4 py-3 text-white">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold sm:text-lg">
               {book.title}
             </h2>
-            <p className="truncate text-xs text-slate-300">
+            <p className="truncate text-xs text-blue-200">
               {book.author}
               {book.category ? ` • ${book.category}` : ""}
               {book.pages > 0 ? ` • ${book.pages} পৃষ্ঠা` : ""}
@@ -74,7 +74,7 @@ export default function PdfViewerModal({ book, onClose }: PdfViewerModalProps) {
                   download
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                  className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-[#0b2559] transition hover:bg-amber-300"
                 >
                   ডাউনলোড
                 </a>
@@ -101,10 +101,10 @@ export default function PdfViewerModal({ book, onClose }: PdfViewerModalProps) {
           </div>
         </div>
 
-        {/* সংক্ষিপ্ত পরিচিতি (যদি থাকে) */}
+        {/* সংক্ষিপ্ত পরিচিতি */}
         {book.description && (
           <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs leading-relaxed text-slate-600">
-            <span className="font-semibold text-slate-800">পরিচিতি: </span>
+            <span className="font-semibold text-[#0b2559]">পরিচিতি: </span>
             {book.description}
           </div>
         )}
@@ -119,7 +119,7 @@ export default function PdfViewerModal({ book, onClose }: PdfViewerModalProps) {
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center p-6 text-center text-slate-600">
-              <p className="text-base font-semibold text-slate-800">
+              <p className="text-base font-semibold text-[#0b2559]">
                 এই বইয়ের পিডিএফ ফাইল এখনো যুক্ত করা হয়নি
               </p>
               <p className="mt-1 text-sm text-slate-500">
@@ -140,7 +140,7 @@ export default function PdfViewerModal({ book, onClose }: PdfViewerModalProps) {
               download
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-emerald-700 underline hover:text-emerald-800"
+              className="font-semibold text-[#0b2559] underline hover:text-amber-600"
             >
               পিডিএফ ডাউনলোড করুন
             </a>

@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-noto-serif-bengali), "Noto Serif Bengali", serif;
+}
+
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-noto-serif-bengali), "Noto Serif Bengali", serif;
+}

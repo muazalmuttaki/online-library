@@ -18,7 +18,7 @@ export default function BookCard({
   return (
     <article
       onClick={() => onRead(book)}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+      className="group mx-auto flex w-full max-w-xs cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-amber-400/80 hover:shadow-md sm:max-w-none"
     >
       {/* পোর্ট্রেট বইয়ের কভার (2:3 অনুপাত) */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-slate-100">
@@ -29,7 +29,6 @@ export default function BookCard({
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          /* কভার ছবি না থাকলে ক্লিন ডিফল্ট বই কভার */
           <div
             className={`relative flex h-full w-full flex-col justify-between bg-gradient-to-br ${book.coverGradient} p-5 text-white`}
           >
@@ -48,7 +47,7 @@ export default function BookCard({
           </div>
         )}
 
-        {/* বুকমার্ক বাটন: সাধারণ অবস্থায় লুকানো থাকবে, হোভার বা সেভ করলে দেখাবে */}
+        {/* বুকমার্ক বাটন */}
         <button
           type="button"
           onClick={(e) => {
@@ -61,7 +60,7 @@ export default function BookCard({
               ? "পছন্দের তালিকা থেকে সরান"
               : "পছন্দের তালিকায় রাখুন"
           }
-          className={`absolute right-2.5 top-2.5 z-10 cursor-pointer rounded-full bg-black/55 p-2 text-white backdrop-blur-sm transition-opacity duration-200 hover:bg-black/75 ${
+          className={`absolute right-2.5 top-2.5 z-10 cursor-pointer rounded-full bg-[#0b2559]/80 p-2 text-amber-400 backdrop-blur-sm transition-opacity duration-200 hover:bg-[#0b2559] ${
             isBookmarked
               ? "opacity-100"
               : "opacity-0 group-hover:opacity-100 focus:opacity-100"
@@ -84,8 +83,8 @@ export default function BookCard({
       </div>
 
       {/* কভারের নিচে সাদা অংশে শুধু বইয়ের নাম ও লেখক */}
-      <div className="flex flex-1 items-start bg-white px-3.5 py-3.5 sm:px-4">
-        <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-slate-800 transition-colors group-hover:text-emerald-700">
+      <div className="flex flex-1 items-start bg-white px-3 py-3">
+        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-slate-800 transition-colors group-hover:text-[#0b2559]">
           {book.title}
           {book.author && (
             <span className="font-normal text-slate-600">

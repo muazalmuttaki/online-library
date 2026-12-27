@@ -10,10 +10,17 @@ interface LibraryClientProps {
   books: Book[];
 }
 
-// প্রতি ধাপে কতটি করে বই দেখাবে
 const BOOKS_PER_PAGE = 15;
 const BOOKMARKS_STORAGE_KEY = "library_bookmarks";
 const BOOKMARKS_EVENT = "library-bookmarks-change";
+const BANGLA_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+
+function toBanglaNumber(num: number): string {
+  return String(num).replace(
+    /\d/g,
+    (digit) => BANGLA_DIGITS[Number(digit)] ?? digit
+  );
+}
 
 function subscribeBookmarks(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -43,7 +50,6 @@ export default function LibraryClient({ books }: LibraryClientProps) {
   const [activeBook, setActiveBook] = useState<Book | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(BOOKS_PER_PAGE);
 
-  // useEffect ছাড়াই নিরাপদভাবে localStorage থেকে বুকমার্ক পড়া
   const rawBookmarks = useSyncExternalStore(
     subscribeBookmarks,
     getBookmarksSnapshot,
@@ -62,7 +68,6 @@ export default function LibraryClient({ books }: LibraryClientProps) {
     }
   }, [rawBookmarks]);
 
-  // ডাটাবেসে থাকা বইগুলো থেকে ডায়নামিকভাবে ক্যাটাগরি তৈরি
   const categories = useMemo(() => {
     const uniqueCategories = Array.from(
       new Set(books.map((book) => book.category).filter(Boolean))
@@ -83,7 +88,6 @@ export default function LibraryClient({ books }: LibraryClientProps) {
     }
   };
 
-  // সার্চ বা ফিল্টার পরিবর্তন হলে আবার প্রথম ১৫টি বইয়ে রিসেট করা
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
     setVisibleCount(BOOKS_PER_PAGE);
@@ -140,32 +144,33 @@ export default function LibraryClient({ books }: LibraryClientProps) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* হেডার ও নেভিগেশন */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-lg font-bold text-white shadow-sm">
-              জ্ঞা
-            </div>
-            <div>
-              <h1 className="text-lg font-bold leading-tight text-slate-900">
-                জ্ঞানকোষ লাইব্রেরি
-              </h1>
-              <p className="text-xs text-slate-500">ডিজিটাল ই-বুক সংগ্রহশালা</p>
-            </div>
-          </div>
+      {/* হেডার ও লোগো */}
+      <header className="sticky top-0 z-30 border-t-4 border-t-amber-500 border-b border-slate-200 bg-white/95 shadow-xs backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="flex cursor-pointer items-center focus:outline-none"
+            title="হোমপেজে ফিরে যান"
+          >
+            <img
+              src="/logo.png"
+              alt="PATHAGAR — A World of Knowledge"
+              className="h-12 w-auto object-contain sm:h-14"
+            />
+          </button>
 
           <button
             type="button"
             onClick={handleToggleBookmarksView}
-            className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
+            className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
               showBookmarksOnly
-                ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-[#0b2559] bg-[#0b2559] text-white shadow-sm"
+                : "border-slate-200 bg-white text-[#0b2559] hover:border-amber-400 hover:bg-amber-50/60"
             }`}
           >
             <svg
-              className="h-4 w-4"
+              className={`h-4 w-4 ${showBookmarksOnly ? "text-amber-400" : "text-amber-500"}`}
               viewBox="0 0 24 24"
               fill={showBookmarksOnly ? "currentColor" : "none"}
               stroke="currentColor"
@@ -178,25 +183,52 @@ export default function LibraryClient({ books }: LibraryClientProps) {
               />
             </svg>
             <span className="hidden sm:inline">পছন্দের তালিকা</span>
-            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-xs font-bold text-slate-800">
-              {bookmarks.length}
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                showBookmarksOnly
+                  ? "bg-amber-400 text-[#0b2559]"
+                  : "bg-[#0b2559]/10 text-[#0b2559]"
+              }`}
+            >
+              {toBanglaNumber(bookmarks.length)}
             </span>
           </button>
         </div>
       </header>
 
-      {/* হিরো ও সার্চ সেকশন */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-emerald-50/70 to-slate-50 px-4 py-10 sm:px-6 sm:py-12">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+      {/* হিরো ও সার্চ সেকশন (বুকশেলফ ব্যাকগ্রাউন্ডসহ) */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-[#081c44] px-4 py-12 text-white sm:px-6 sm:py-16">
+        {/* বুকশেলফ ব্যাকগ্রাউন্ড ছবি */}
+        <img
+          src="/bookshelf-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        />
+
+        {/* বাম পাশে নেভি ব্লু, ডান পাশে বুকশেলফের উষ্ণ সোনালি-বাদামি টোন */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#071a3e]/85 via-[#0e1f3d]/55 to-[#241608]/25" />
+
+        {/* মাঝখানের লেখা স্পষ্ট রাখার জন্য হালকা ডার্ক ভিনিয়েট */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(6,16,35,0.58)_0%,rgba(6,16,35,0.15)_70%,rgba(6,16,35,0.45)_100%)]" />
+
+        {/* মূল কন্টেন্ট */}
+        <div className="relative z-10 mx-auto max-w-3xl text-center">
+          <span className="inline-block rounded-full bg-amber-300/95 px-4 py-1 text-xs font-semibold tracking-wide text-[#0b2559] shadow-sm">
+            PATHAGAR — A World of Knowledge
+          </span>
+
+          <h1 className="mt-4 text-3xl font-bold leading-snug tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:text-5xl">
             আপনার পছন্দের বই খুঁজুন ও পড়ুন
-          </h2>
-          <p className="mt-2.5 text-sm text-slate-600 sm:text-base">
+          </h1>
+
+          <p className="mt-3 text-sm leading-relaxed text-slate-100 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] sm:text-base">
             বইয়ের নাম, লেখক অথবা বিষয় লিখে মুহূর্তেই খুঁজে বের করুন এবং সরাসরি
             ব্রাউজারে পড়ুন।
           </p>
 
-          <div className="relative mt-6">
+          {/* গোলাকার সার্চ বার */}
+          <div className="relative mx-auto mt-7 max-w-xl">
             <svg
               className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
               fill="none"
@@ -215,13 +247,13 @@ export default function LibraryClient({ books }: LibraryClientProps) {
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="বইয়ের নাম, লেখক বা বিষয় লিখুন..."
-              className="w-full rounded-2xl border border-slate-300 bg-white py-3.5 pl-12 pr-12 text-base text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15"
+              className="w-full rounded-full border-2 border-transparent bg-white py-3.5 pl-12 pr-16 text-base text-slate-900 shadow-xl outline-none transition placeholder:text-slate-400 focus:border-amber-400 focus:ring-4 focus:ring-amber-400/25"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => handleSearchChange("")}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800"
               >
                 মুছুন
               </button>
@@ -234,22 +266,22 @@ export default function LibraryClient({ books }: LibraryClientProps) {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         {books.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-            <p className="text-lg font-semibold text-slate-800">
-              লাইব্রেরিতে এখনো কোনো বই প্রকাশ করা হয়নি
+            <p className="text-lg font-semibold text-[#0b2559]">
+              পাঠাগারে এখনো কোনো বই প্রকাশ করা হয়নি
             </p>
             <p className="mt-1 text-sm text-slate-500">
               অ্যাডমিন প্যানেল থেকে আপনার প্রথম বই ও পিডিএফ আপলোড করুন।
             </p>
             <Link
               href="/studio"
-              className="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+              className="mt-5 inline-flex rounded-xl bg-[#0b2559] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#13357a]"
             >
               অ্যাডমিন প্যানেলে যান (/studio)
             </Link>
           </div>
         ) : (
           <>
-            {/* ক্যাটাগরি ফিল্টার ও সংখ্যা */}
+            {/* ক্যাটাগরি ফিল্টার ও বইয়ের সংখ্যা */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap gap-2">
                 {categories.map((category) => {
@@ -259,10 +291,10 @@ export default function LibraryClient({ books }: LibraryClientProps) {
                       key={category}
                       type="button"
                       onClick={() => handleCategoryChange(category)}
-                      className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition ${
+                      className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition ${
                         isActive
-                          ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
+                          ? "bg-[#0b2559] text-white shadow-sm ring-2 ring-amber-400/60"
+                          : "border border-slate-200 bg-white text-slate-700 hover:border-[#0b2559]/40 hover:text-[#0b2559]"
                       }`}
                     >
                       {category}
@@ -273,10 +305,12 @@ export default function LibraryClient({ books }: LibraryClientProps) {
 
               <p className="text-sm text-slate-500">
                 দেখানো হচ্ছে{" "}
-                <strong className="text-slate-800">{visibleBooks.length}</strong>{" "}
+                <strong className="text-[#0b2559]">
+                  {toBanglaNumber(visibleBooks.length)}
+                </strong>{" "}
                 /{" "}
-                <strong className="text-slate-800">
-                  {filteredBooks.length}
+                <strong className="text-[#0b2559]">
+                  {toBanglaNumber(filteredBooks.length)}
                 </strong>{" "}
                 টি বই
               </p>
@@ -284,7 +318,7 @@ export default function LibraryClient({ books }: LibraryClientProps) {
 
             {visibleBooks.length > 0 ? (
               <>
-                {/* বইয়ের রেসপনসিভ গ্রিড: মোবাইলে ১, sm-এ ৩, md-এ ৪, lg-এ ৫ */}
+                {/* রেসপনসিভ গ্রিড: মোবাইলে ১, sm-এ ৩, md-এ ৪, lg-এ ৫ */}
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                   {visibleBooks.map((book) => (
                     <BookCard
@@ -297,29 +331,29 @@ export default function LibraryClient({ books }: LibraryClientProps) {
                   ))}
                 </div>
 
-                {/* 'আরও বই দেখুন' (Load More) সেকশন */}
+                {/* 'আরও বই দেখুন' (Load More) বাটন */}
                 {hasMoreBooks && (
                   <div className="mt-10 flex flex-col items-center gap-2.5">
                     <button
                       type="button"
                       onClick={handleLoadMore}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
+                      className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#0b2559] px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#13357a] active:scale-[0.98]"
                     >
                       <span>আরও বই দেখুন</span>
-                      <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium">
-                        বাকি {remainingBooks}টি
+                      <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-[#0b2559]">
+                        বাকি {toBanglaNumber(remainingBooks)}টি
                       </span>
                     </button>
                     <p className="text-xs text-slate-500">
-                      মোট {filteredBooks.length}টি বইয়ের মধ্যে{" "}
-                      {visibleBooks.length}টি দেখানো হচ্ছে
+                      মোট {toBanglaNumber(filteredBooks.length)}টি বইয়ের মধ্যে{" "}
+                      {toBanglaNumber(visibleBooks.length)}টি দেখানো হচ্ছে
                     </p>
                   </div>
                 )}
               </>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-                <p className="text-lg font-semibold text-slate-800">
+                <p className="text-lg font-semibold text-[#0b2559]">
                   কোনো বই পাওয়া যায়নি
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
@@ -328,7 +362,7 @@ export default function LibraryClient({ books }: LibraryClientProps) {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-5 cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                  className="mt-5 cursor-pointer rounded-xl bg-[#0b2559] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#13357a]"
                 >
                   সব ফিল্টার রিসেট করুন
                 </button>
@@ -339,11 +373,27 @@ export default function LibraryClient({ books }: LibraryClientProps) {
       </main>
 
       {/* ফুটার */}
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
-        <div className="mx-auto max-w-7xl px-4">
-          <p>
-            © {new Date().getFullYear()} জ্ঞানকোষ অনলাইন লাইব্রেরি। সর্বস্বত্ব
+      <footer className="border-t border-slate-200 bg-white py-8 text-center">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-2.5 px-4">
+          <img
+            src="/logo.png"
+            alt="PATHAGAR — A World of Knowledge"
+            className="h-12 w-auto object-contain"
+          />
+          <p className="text-sm text-slate-500">
+            © {new Date().getFullYear()} PATHAGAR — A World of Knowledge. সর্বস্বত্ব
             সংরক্ষিত।
+          </p>
+          <p className="text-xs text-slate-500">
+            Developed by{" "}
+            <a
+              href="https://muazalmuttaki.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#0b2559] underline-offset-4 transition-colors hover:text-amber-600 hover:underline"
+            >
+              Muaz Al Muttaki
+            </a>
           </p>
         </div>
       </footer>
